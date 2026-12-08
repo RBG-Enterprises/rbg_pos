@@ -27,7 +27,7 @@
           </td>
           <td class="align-middle"><small class="text-muted"><%= payment.reference_number %></small></td>
           <td class="align-middle"><%= payment.description %></td>
-          <td class="text-right text-nowrap align-middle"><strong><%= number_to_currency payment.debit_amounts.sum(:amount) %></strong></td>
+          <td class="text-right text-nowrap align-middle"><strong><%= number_to_currency customer_entry_cash_amount(payment) %></strong></td>
           <td class="text-right text-nowrap align-middle">
             <% if payment.voided? %>
               <span class="badge badge-warning">Voided</span>
