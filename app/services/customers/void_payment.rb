@@ -65,6 +65,7 @@ module Customers
 
     def payment_entry_for_customer?
       return true if entry.commercial_document == customer
+      return true if customer.cash_sales_order_payments.exists?(id: entry.id)
 
       account_ids = customer.sales_orders.pluck(:receivable_account_id).compact
       return false if account_ids.empty?

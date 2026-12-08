@@ -129,7 +129,23 @@ class Customer < ApplicationRecord
   end
 
   def payment_entries
-    (other_payments + credit_sales_order_payments.to_a + payment_reversals.to_a).uniq
+    (other_payments + cash_sales_order_payments.to_a + credit_sales_order_payments.to_a + payment_reversals.to_a).uniq
+  end
+
+  # Cash sale entries for this customer's non-credit sales orders. Like
+  # credit payments these are keyed to the order (polymorphic type
+  # "Order"); only entries that debit a cashier's cash on hand account
+  # count, which leaves out sales returns and other order-keyed entries.
+  def cash_sales_order_payments
+    order_ids = sales_orders.where(credit: [false, nil]).ids
+    cash_account_ids = User.cash_on_hand_accounts.map(&:id)
+    return AccountingModule::Entry.none if order_ids.empty? || cash_account_ids.empty?
+
+    AccountingModule::Entry.where(
+      commercial_document_type: "Order",
+      commercial_document_id: order_ids,
+      id: AccountingModule::DebitAmount.where(account_id: cash_account_ids).select(:entry_id)
+    )
   end
 
   # Credit payments posted against this customer's sales orders. These
